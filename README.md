@@ -1,443 +1,647 @@
-# DIMENSIONALITY REDUCTION USING STUDENT PERFORMANCE PREDICTION
+# ASSIGNMENT 6: DIMENSIONALITY REDUCTION
 
 ## Student Information
 
-**Name:** Rehemet Muhamed
-
-**ID:** 1618/16
+- **Name:** Rehemet Muhamed
+- **ID:** 1618/16
+- **Assignment:** Assignment 6 – Dimensionality Reduction
+- **Project Use Case:** Student Performance Prediction
+- **Programming Language:** Python
 
 ---
 
-# 1. Project Overview
+## 1. Project Overview
 
-This project demonstrates Dimensionality Reduction techniques using the Student Performance Prediction dataset.
+This project demonstrates dimensionality reduction techniques using the UCI Student Performance Dataset. The main goal is to study how a dataset with many input features can be simplified while preserving useful information for analysis and machine learning.
 
-The dataset contains student-related information such as study time, absences, previous grades, family support, school support, and other academic characteristics.
+The project covers two main approaches:
 
-The main purpose of this project is to reduce the number of features while preserving important information and identifying patterns in student performance data.
+1. **Feature Selection:** selecting a smaller subset of the original input features.
+2. **Feature Extraction:** transforming the original input features into a smaller number of new components.
 
-This project demonstrates three feature selection methods and six feature extraction algorithms:
+The project also uses the processed student data to build a machine learning model that predicts whether a student will pass or fail based on the available student information.
 
-1. PCA – Principal Component Analysis
-2. LDA – Linear Discriminant Analysis
-3. t-SNE – t-Distributed Stochastic Neighbor Embedding
-4. UMAP – Uniform Manifold Approximation and Projection
-5. Autoencoder – Neural Network Compression
-6. ICA – Independent Component Analysis
+The program demonstrates three feature-selection techniques and six feature-extraction techniques, as required by the assignment.
 
-# 2. What Is Dimensionality Reduction?
+---
 
-Dimensionality Reduction is a machine learning technique used to reduce the number of features (variables or attributes) in a dataset while preserving as much important information as possible.
+## 2. Dataset Description
 
-In simple terms, it transforms a dataset with many features into a dataset with fewer features.
+### 2.1 Dataset Name
 
-### Importance of Dimensionality Reduction
+**UCI Student Performance Dataset**
 
-- Reduces data complexity.
-- Removes irrelevant or redundant information.
-- Helps visualize high-dimensional data.
-- Reduces computational requirements.
-- Helps identify important patterns in datasets.
+Official dataset page:
 
-# 3. How Dimensionality Reduction Works
+[UCI Student Performance Dataset](https://archive.ics.uci.edu/dataset/320/student+performance)
 
-Dimensionality Reduction works by selecting important original features or transforming existing features into a smaller number of new features.
+The dataset was collected to study student achievement in secondary education. It contains student demographic, social, school-related, and academic information.
 
-The general process includes:
+The UCI dataset provides two subject files:
 
-1. Load the Student Performance dataset.
-2. Explore the dataset and identify its features.
-3. Handle missing values.
-4. Convert categorical features into numerical representations.
-5. Standardize numerical features.
-6. Apply feature selection techniques.
-7. Apply feature extraction algorithms.
-8. Visualize and compare the results.
+- `student-mat.csv` – Mathematics student performance.
+- `student-por.csv` – Portuguese language student performance.
 
-There are two main approaches:
+This project uses **`student-mat.csv`**, the Mathematics dataset.
 
-**Feature Selection:** Selects the most important original features without creating new features.
+### 2.2 Dataset Download
 
-**Feature Extraction:** Transforms the original features into a smaller number of new features.
+The Python program automatically downloads the official UCI dataset ZIP file when `student-mat.csv` is not already available in the project's `data` folder.
 
-# 4. Feature Selection Techniques with Examples
+Therefore, an internet connection is required the first time the program runs. After the file has been downloaded, the program can use the local copy.
 
-Feature Selection is a dimensionality reduction approach that selects the most relevant original features from a dataset.
+### 2.3 Dataset Features
 
-In Student Performance Prediction, possible important features include:
+The dataset contains different types of information about students.
 
-- Study time
-- Absences
-- Previous grades
-- Number of failures
-- Age
-- School support
-- Internet access
+Examples include:
 
-This project demonstrates three feature selection techniques.
-
-## 4.1 Filter Method – SelectKBest
-
-**What is it?**
-
-The Filter Method selects important features using statistical measurements without depending on a machine learning model.
-
-**How it works:**
-
-1. Calculates statistical scores for each feature.
-2. Measures the relationship between features and the target.
-3. Ranks features based on their scores.
-4. Selects the highest-scoring features.
-
-**Example:**
-
-SelectKBest with the ANOVA F-test identifies student characteristics that have statistical relationships with Pass and Fail outcomes.
-
-## 4.2 Wrapper Method – Recursive Feature Elimination (RFE)
-
-**What is it?**
-
-The Wrapper Method evaluates different combinations of features using a machine learning model.
-
-**How it works:**
-
-1. Trains a machine learning model using the available features.
-2. Ranks features based on their importance.
-3. Removes less important features.
-4. Repeats the process until the required number of features remains.
-
-**Example:**
-
-Recursive Feature Elimination (RFE) uses Logistic Regression to select important student-related features.
-
-## 4.3 Embedded Method – Random Forest Feature Importance
-
-**What is it?**
-
-The Embedded Method performs feature selection during the training process of a machine learning model.
-
-**How it works:**
-
-1. Trains a Random Forest model.
-2. Calculates feature importance.
-3. Ranks the features.
-4. Identifies the most important features.
-
-**Example:**
-
-Random Forest identifies which student characteristics contribute most to predicting academic performance.
-
-# 5. Feature Extraction Algorithms
-
-Feature Extraction transforms original features into a smaller number of new features.
-
-This project implements six feature extraction algorithms.
-
-## A. PCA – Principal Component Analysis
-
-**What is PCA?**
-
-PCA is an unsupervised dimensionality reduction algorithm that transforms original features into new principal components.
-
-**How it works:**
-
-1. Standardizes the dataset.
-2. Identifies directions with maximum variance.
-3. Calculates principal components.
-4. Selects the most important components.
-5. Transforms the original data into fewer dimensions.
-
-**Application in this project:**
-
-PCA reduces student performance features into two principal components for visualization.
-
-The program also displays the explained variance ratio to show how much information is represented by the selected components.
-
-**Main Purpose:** Preserves maximum variance.
-
-## B. LDA – Linear Discriminant Analysis
-
-**What is LDA?**
-
-LDA is a supervised dimensionality reduction technique that identifies combinations of features that maximize separation between different classes.
-
-**How it works:**
-
-1. Identifies the different classes.
-2. Calculates differences between class means.
-3. Measures variation within each class.
-4. Finds projections that maximize class separation.
-5. Transforms the original data into lower dimensions.
-
-**Application in this project:**
-
-LDA uses student performance classes:
-
-- Pass
-- Fail
-
-It identifies combinations of student features that help distinguish between these two classes.
-
-Because there are two classes, LDA produces at most one discriminant component.
-
-**Main Purpose:** Maximizes class separation.
-
-## C. t-SNE – t-Distributed Stochastic Neighbor Embedding
-
-**What is t-SNE?**
-
-t-SNE is a nonlinear dimensionality reduction algorithm mainly used for visualizing high-dimensional datasets.
-
-**How it works:**
-
-1. Measures similarities between data points.
-2. Identifies neighboring data points.
-3. Preserves local similarities.
-4. Maps the data into a lower-dimensional space.
-5. Visualizes similar data points closer together.
-
-**Application in this project:**
-
-t-SNE visualizes student records in two dimensions and helps identify groups of students with similar performance patterns.
-
-**Main Purpose:** Preserves local similarities.
-
-## D. UMAP – Uniform Manifold Approximation and Projection
-
-**What is UMAP?**
-
-UMAP is a nonlinear dimensionality reduction algorithm that preserves local structure and some global structure of the dataset.
-
-**How it works:**
-
-1. Identifies neighboring data points.
-2. Builds a representation of the data structure.
-3. Creates a lower-dimensional representation.
-4. Preserves important relationships between observations.
-
-**Application in this project:**
-
-UMAP reduces student performance data into two dimensions for visualization and helps explore similarities between student groups.
-
-**Main Purpose:** Preserves local and some global structure.
-
-## E. Autoencoder
-
-**What is an Autoencoder?**
-
-An Autoencoder is a neural network that learns compressed representations of input data.
-
-It consists of two main parts:
-
-- Encoder: Compresses the original input data.
-- Decoder: Reconstructs the original input from the compressed representation.
-
-**How it works:**
-
-1. Receives the original student features.
-2. The encoder compresses the information.
-3. Stores the compressed representation.
-4. The decoder reconstructs the original information.
-5. The network learns meaningful compressed features by minimizing reconstruction error.
-
-**Application in this project:**
-
-The Autoencoder compresses student performance features into two values and uses the compressed representation for visualization.
-
-**Main Purpose:** Learns compressed representations using neural networks.
-
-## F. ICA – Independent Component Analysis
-
-**What is ICA?**
-
-ICA is a statistical technique that separates data into components that are as statistically independent as possible.
-
-**How it works:**
-
-1. Receives the original dataset.
-2. Identifies statistical relationships between variables.
-3. Estimates independent components.
-4. Transforms the original data into independent representations.
-
-**Application in this project:**
-
-ICA transforms student performance data into two estimated independent components for visualization.
-
-**Main Purpose:** Separates statistically independent components.
-
-# 6. Python Implementation
-
-The project is implemented using Python.
-
-The Python file is:
-
-`dimensionality_reduction.py`
-
-It performs the following tasks:
-
-1. Loads the Student Performance dataset.
-2. Separates input features and target variables.
-3. Handles missing values.
-4. Converts categorical features into numerical values.
-5. Standardizes numerical features.
-6. Applies Filter, Wrapper, and Embedded feature selection.
-7. Implements PCA.
-8. Implements LDA.
-9. Implements t-SNE.
-10. Implements UMAP.
-11. Implements Autoencoder.
-12. Implements ICA.
-13. Evaluates a baseline Student Performance classification model.
-14. Generates and saves visualizations.
-
-# 7. Dataset Description
-
-This project uses the UCI Student Performance dataset.
-
-The dataset contains information about students' academic performance and personal, social, and school-related characteristics.
-
-### Target Variable
-
-The target variable is `G3`, which represents the final student grade.
-
-For this project, the final grade is converted into two classes:
-
-- Pass: G3 >= 10
-- Fail: G3 < 10
-
-The G3 column is removed from the input features after creating the target classes.
-
-The dataset includes features such as:
-
-- Study time
-- Absences
-- Failures
-- Age
-- Previous grades
-- School support
-- Internet access
-- Family information
-
-### Dataset Files
-
-You can use either:
-
-- student-mat.csv
-- student-por.csv
-
-The dataset is available from the UCI Machine Learning Repository.
-
-# 8. Results and Discussion
-
-The program generates visualizations for the different dimensionality reduction algorithms.
-
-### Expected Results
-
-| Algorithm | Expected Result |
+| Feature | Description |
 |---|---|
-| PCA | Two principal components representing maximum variance |
-| LDA | Projection that maximizes Pass/Fail separation |
-| t-SNE | Two-dimensional visualization preserving local similarities |
-| UMAP | Two-dimensional representation preserving local and some global structure |
-| Autoencoder | Two-dimensional compressed representation |
-| ICA | Two estimated independent components |
+| school | Student's school |
+| sex | Student's sex as recorded in the dataset |
+| age | Student's age |
+| address | Type of home address |
+| famsize | Family size category |
+| Pstatus | Parents' cohabitation status |
+| Medu | Mother's education |
+| Fedu | Father's education |
+| studytime | Weekly study-time category |
+| failures | Number of past class failures |
+| schoolsup | Whether the student receives extra educational support |
+| internet | Whether the student has internet access |
+| absences | Number of school absences |
+| G1 | First-period grade |
+| G2 | Second-period grade |
+| G3 | Final grade |
 
-The program also displays:
+The original dataset contains additional columns. The program uses the available columns as input features, except for `G3`, which is used to create the prediction target.
 
-- Selected features from feature selection methods.
-- PCA explained variance ratio.
-- Classification accuracy.
-- Classification report.
-- Autoencoder reconstruction loss.
-- Visualizations of the reduced student data.
+---
 
-The visualizations help explore similarities and differences between students in the Pass and Fail classes.
+## 3. Problem Definition and Target Variable
 
-# 9. Conclusion
+The use case is **Student Performance Prediction**.
 
-This project demonstrates the application of Dimensionality Reduction techniques using Student Performance Prediction as a practical use case.
+The purpose is to predict whether a student passes or fails based on student information and earlier academic performance.
 
-Feature Selection identifies important original features using Filter, Wrapper, and Embedded methods.
+The original dataset contains a final-grade column named `G3`. The program converts this numerical grade into a binary target:
 
-Feature Extraction transforms the original student information into smaller representations using PCA, LDA, t-SNE, UMAP, Autoencoder, and ICA.
+- **Fail (0):** final grade `G3` is less than 10.
+- **Pass (1):** final grade `G3` is 10 or greater.
 
-Each algorithm has a different purpose. PCA preserves maximum variance, LDA maximizes class separation, t-SNE preserves local similarities, UMAP preserves local and some global structure, Autoencoder learns compressed representations, and ICA estimates statistically independent components.
+In the program, the target is created using the following rule:
 
-Through this project, different dimensionality reduction techniques can be understood and compared using a student performance dataset.
-
-# 10. How to Run the Project
-
-## Step 1: Install Python
-
-Install Python on your computer.
-
-## Step 2: Prepare the Project Folder
-
-Create a folder named:
-
-`Dimensionality_Reduction_Student_Performance`
-
-Place the following files inside it:
-
-- dimensionality_reduction.py
-- README.md
-- requirements.txt
-- student-mat.csv or student-por.csv
-
-## Step 3: Install Required Libraries
-
-Open the VS Code terminal and run:
-
-```bash
-pip install -r requirements.txt
+```python
+y = (df["G3"] >= 10).astype(int)
 ```
 
-## Step 4: Run the Python Program
+The `G3` column is then removed from the input features:
 
-To automatically detect the dataset:
+```python
+X = df.drop(columns=["G3"])
+```
 
-```bash
+### Why is G3 removed?
+
+`G3` is the final grade used to determine whether the student passes or fails. If it were also included as an input feature, the model would receive the answer it is expected to predict. This is called **target leakage**.
+
+Therefore, `G3` must not be included in the input data.
+
+### Why are G1 and G2 retained?
+
+`G1` and `G2` represent grades from earlier periods. They are retained because they can provide useful information for predicting the final grade.
+
+**Important limitation:** Because G1 and G2 are available as input features, this experiment predicts final performance after earlier grades have been recorded. It does not represent a prediction made at the beginning of the school year before any grades are available.
+
+---
+
+## 4. What Is Dimensionality Reduction?
+
+Dimensionality reduction is a machine learning and data-processing technique used to reduce the number of input features or dimensions in a dataset while preserving as much important information as possible.
+
+A dataset may contain many features. Some features may be irrelevant, redundant, or strongly related to other features. Having too many features can increase computation time, make analysis more difficult, and sometimes reduce model performance.
+
+Dimensionality reduction addresses this problem by simplifying the dataset.
+
+### Main Benefits
+
+1. **Reduces complexity:** It decreases the number of features that must be processed.
+2. **Improves visualization:** It can represent high-dimensional data in two or three dimensions.
+3. **Reduces computation:** Fewer dimensions can make some machine learning operations faster.
+4. **Removes redundancy:** It can reduce repeated or highly correlated information.
+5. **Supports analysis:** It can make patterns and relationships in data easier to explore.
+
+### Two Main Approaches
+
+- **Feature Selection:** Chooses some of the existing features and removes the others.
+- **Feature Extraction:** Creates new, lower-dimensional features by transforming the original features.
+
+---
+
+## 5. How Dimensionality Reduction Works
+
+A typical dimensionality-reduction process follows these steps:
+
+### Step 1: Collect the Dataset
+
+Load the student information from the UCI Student Performance Dataset.
+
+### Step 2: Identify the Target
+
+Use the final grade `G3` to create the Pass/Fail target.
+
+### Step 3: Prepare the Input Features
+
+Remove `G3` from the input data. Separate numerical and categorical columns.
+
+### Step 4: Handle Missing Values
+
+The program uses median imputation for numerical features and most-frequent-value imputation for categorical features.
+
+### Step 5: Convert Categorical Features
+
+Machine learning algorithms require numerical input. The program uses One-Hot Encoding to convert categorical values into numerical columns.
+
+### Step 6: Scale Numerical Features
+
+StandardScaler transforms numerical features so that they have a comparable scale. This is important for methods such as PCA, LDA, t-SNE, ICA, and neural networks.
+
+### Step 7: Apply Dimensionality Reduction
+
+Apply feature-selection methods to select useful original features and feature-extraction methods to create lower-dimensional representations.
+
+### Step 8: Train and Evaluate a Model
+
+Train a Random Forest classifier to predict Pass/Fail and evaluate its predictions on a held-out test set.
+
+---
+
+## 6. Feature Selection Techniques
+
+Feature selection chooses a subset of the original features. It does not create new features. The selected features keep their original meaning.
+
+This project demonstrates three feature-selection approaches.
+
+### 6.1 Filter Method – SelectKBest with ANOVA F-test
+
+The Filter Method selects features using statistical measures. It evaluates the relationship between each feature and the target without repeatedly training a machine learning model.
+
+In this project, `SelectKBest` with the ANOVA F-test is used.
+
+**How it works:**
+
+1. Calculate an ANOVA F-score for each feature in relation to the Pass/Fail target.
+2. Rank the features according to their scores.
+3. Select the features with the highest scores.
+
+The program selects up to 10 features, depending on the number of available input features.
+
+**Example from this project:** The method evaluates student features such as study time, absences, earlier grades, and other encoded information to identify features that are statistically associated with Pass/Fail.
+
+**Advantages:**
+- Simple and fast.
+- Does not require training a separate model for every feature subset.
+- Useful for reducing a large number of features.
+
+**Limitation:**
+- Evaluates features individually and may not identify useful combinations of features.
+
+### 6.2 Wrapper Method – Recursive Feature Elimination (RFE)
+
+The Wrapper Method evaluates feature subsets by repeatedly training a machine learning estimator.
+
+This project uses Recursive Feature Elimination (RFE) with Logistic Regression.
+
+**How it works:**
+
+1. Start with the available input features.
+2. Train the Logistic Regression estimator.
+3. Use the estimator's feature coefficients to rank features.
+4. Remove the least important feature or features.
+5. Repeat until the requested number of features remains.
+
+The program selects up to 10 features.
+
+**Example from this project:** RFE repeatedly evaluates the student features and removes features that contribute less to the Logistic Regression model until the selected subset remains.
+
+**Advantages:**
+- Evaluates features in the context of a learning model.
+- Can find useful feature subsets.
+
+**Limitations:**
+- Usually takes more computation than a simple filter method.
+- Results depend on the selected estimator.
+
+### 6.3 Embedded Method – Random Forest Feature Importance
+
+The Embedded Method performs feature selection as part of model training.
+
+This project uses Random Forest feature importance.
+
+**How it works:**
+
+1. Train a Random Forest classifier using the training data.
+2. Calculate the importance score of each input feature.
+3. Rank the features by importance.
+4. Identify the highest-ranked features.
+
+The program displays up to 10 top-ranked features.
+
+**Example from this project:** Random Forest evaluates the contribution of student information, including earlier grades and other features, when building its decision trees.
+
+**Advantages:**
+- Feature evaluation is integrated into model training.
+- Can capture some nonlinear relationships.
+- Can be more efficient than evaluating many subsets separately.
+
+**Limitation:**
+- Importance scores can be affected by the data and the model settings. They should not automatically be interpreted as proof of causation.
+
+---
+
+## 7. Feature Extraction Techniques
+
+Feature extraction transforms the original features into a smaller number of new features, often called components or representations.
+
+Unlike feature selection, the resulting components may combine information from several original features.
+
+This project demonstrates six feature-extraction methods.
+
+### 7.1 Principal Component Analysis (PCA)
+
+**PCA** is an unsupervised dimensionality-reduction technique that transforms the original features into new components.
+
+PCA finds directions that preserve as much variance in the data as possible.
+
+**How it works:**
+
+1. Prepare and scale the input features.
+2. Calculate the directions of greatest variance.
+3. Rank the directions according to the variance they explain.
+4. Select the first components.
+5. Transform the original data into the selected components.
+
+**Use in this project:** PCA reduces the processed student data to two components for visualization.
+
+**Main idea:** Maximum variance.
+
+**Limitation:** PCA does not use Pass/Fail labels when finding its components, so the components are not necessarily the best ones for separating the two classes.
+
+### 7.2 Linear Discriminant Analysis (LDA)
+
+**LDA** is a supervised dimensionality-reduction technique. It uses known class labels to find directions that separate classes.
+
+In this project, the classes are Fail and Pass.
+
+**How it works:**
+
+1. Use the input features and their class labels.
+2. Calculate information about variation within each class and between classes.
+3. Find directions that increase class separation.
+4. Transform the data into discriminant components.
+
+For a two-class problem, LDA can produce at most one discriminant component.
+
+**Use in this project:** LDA transforms the training data into one component that aims to separate Fail and Pass students. The program displays it in a two-dimensional plot by adding a zero-valued second plotting coordinate.
+
+**Main idea:** Class separation.
+
+### 7.3 t-Distributed Stochastic Neighbor Embedding (t-SNE)
+
+**t-SNE** is a nonlinear dimensionality-reduction technique mainly used to visualize high-dimensional data.
+
+It attempts to preserve local similarities. Points that are close to one another in the original high-dimensional space are encouraged to remain close in the lower-dimensional representation.
+
+**How it works:**
+
+1. Measure similarities between data points in the original feature space.
+2. Represent those similarities in a lower-dimensional space.
+3. Optimize the lower-dimensional representation so that local neighborhood relationships are represented as well as possible.
+
+**Use in this project:** t-SNE transforms the training data into two dimensions for visualization.
+
+**Main idea:** Local similarities.
+
+**Limitation:** t-SNE plots are primarily visualization tools. Distances between far-apart clusters should not automatically be interpreted as meaningful global distances.
+
+### 7.4 Uniform Manifold Approximation and Projection (UMAP)
+
+**UMAP** is a nonlinear dimensionality-reduction technique used for visualization and other lower-dimensional representations.
+
+It aims to preserve local structure and can retain some aspects of global structure.
+
+**How it works:**
+
+1. Identify neighborhoods among data points.
+2. Build a representation of the relationships between neighboring points.
+3. Find a lower-dimensional arrangement that preserves important relationships.
+
+**Use in this project:** UMAP reduces the training data to two dimensions for visualization.
+
+**Main idea:** Local structure and some global structure.
+
+**Limitation:** The result can depend on parameters such as the number of neighbors and minimum distance.
+
+### 7.5 Autoencoder
+
+An **Autoencoder** is a neural-network approach that learns a compressed representation of input data and attempts to reconstruct the original input from that representation.
+
+It has two main parts:
+
+- **Encoder:** Compresses the original input into a smaller representation.
+- **Decoder:** Reconstructs the input from the compressed representation.
+
+**How it works:**
+
+1. Give the original input features to the encoder.
+2. Compress the input through hidden layers.
+3. Store the compressed representation in a bottleneck layer.
+4. Use the decoder layers to reconstruct the original input.
+5. Train the network to reduce reconstruction error.
+
+**Use in this project:** The program uses scikit-learn's `MLPRegressor` as a feed-forward neural network trained to reconstruct its own input. Its two-neuron bottleneck layer is used as the compressed representation.
+
+**Main idea:** Neural compressed representation.
+
+**Implementation note:** This is a neural-network autoencoder-style demonstration implemented with `MLPRegressor`; it does not use TensorFlow or Keras.
+
+### 7.6 Independent Component Analysis (ICA)
+
+**ICA** is a feature-extraction technique that attempts to separate a multivariate signal into statistically independent components.
+
+It is often used when observed data is considered to be a mixture of underlying independent sources.
+
+**How it works:**
+
+1. Start with the original numerical input features.
+2. Estimate statistically independent directions.
+3. Transform the original data into independent components.
+
+**Use in this project:** FastICA transforms the processed student data into two components for visualization.
+
+**Main idea:** Independent components.
+
+**Limitation:** ICA assumes a suitable independent-source structure. Its components may not necessarily correspond to meaningful student characteristics.
+
+---
+
+## 8. Machine Learning Model: Pass/Fail Prediction
+
+After preparing the data, the project trains a Random Forest classifier.
+
+### Why Random Forest?
+
+Random Forest is an ensemble learning algorithm that combines predictions from multiple decision trees. It can model nonlinear relationships and is suitable for classification tasks.
+
+### Training Process
+
+1. Split the dataset into training and testing sets.
+2. Use 75% of the data for training.
+3. Use 25% of the data for testing.
+4. Preserve the Pass/Fail class proportions with stratified splitting.
+5. Train the Random Forest classifier using the training data.
+6. Predict Pass/Fail labels for the test data.
+
+The program uses a fixed random state (`42`) so that the split and randomized model steps can be reproduced under the same software environment.
+
+### Evaluation
+
+The program reports:
+
+- **Accuracy:** The proportion of test examples classified correctly.
+- **Precision:** Of the examples predicted as a class, the proportion that truly belong to that class.
+- **Recall:** Of the actual examples in a class, the proportion correctly identified.
+- **F1-score:** The harmonic mean of precision and recall.
+- **Confusion Matrix:** A table comparing actual and predicted classes.
+
+The actual metric values are produced when the program runs. They should be reported from the user's own execution rather than guessed in advance.
+
+---
+
+## 9. Data Preprocessing Details
+
+The program prepares the dataset before applying the feature-selection and feature-extraction methods.
+
+### Numerical Features
+
+- Missing numerical values are replaced with the median.
+- Numerical values are standardized using `StandardScaler`.
+
+### Categorical Features
+
+- Missing categorical values are replaced with the most frequent value.
+- Categorical values are converted into numerical columns using One-Hot Encoding.
+
+### Train/Test Split
+
+The data is divided into training and testing subsets using stratified sampling.
+
+**Implementation note:** In this version, preprocessing is fitted before the train/test split. For a stricter machine-learning evaluation, the preprocessing transformer should be fitted on the training data only and then applied to the test data. The final classification metrics may therefore be affected by preprocessing information from the full dataset. This is a limitation to disclose or improve before treating the evaluation as a fully leakage-free estimate.
+
+---
+
+## 10. Project Folder Structure
+
+After running the program, the project folder should look similar to this:
+
+```text
+Dimensionality_Reduction_Project/
+│
+├── dimensionality_reduction.py
+├── README.md
+│
+├── data/
+│   ├── student-mat.csv
+│   └── student-performance.zip
+│
+└── results/
+    ├── 01_pca.png
+    ├── 02_lda.png
+    ├── 03_tsne.png
+    ├── 04_umap.png
+    ├── 05_autoencoder.png
+    ├── 06_ica.png
+    ├── 07_confusion_matrix.png
+    └── model_evaluation.txt
+```
+
+The `data` and `results` folders are created automatically by the program when needed.
+
+---
+
+## 11. Software and Libraries
+
+### Software
+
+- Python 3.10 or newer is recommended.
+- Visual Studio Code, PyCharm, or another Python editor can be used.
+- An internet connection is needed for the first dataset download and any missing package installation.
+
+### Python Libraries
+
+| Library | Purpose |
+|---|---|
+| NumPy | Numerical arrays and mathematical operations |
+| pandas | Loading and handling the dataset |
+| Matplotlib | Creating and saving plots |
+| scikit-learn | Preprocessing, feature selection, dimensionality reduction, neural network, and classification |
+| umap-learn | UMAP dimensionality reduction |
+
+The Python program checks for required packages and installs missing packages using pip. TensorFlow is not required by this implementation.
+
+---
+
+## 12. How to Install and Run the Project on Windows
+
+### Step 1: Create a Project Folder
+
+Create a folder, for example:
+
+```text
+Dimensionality_Reduction_Project
+```
+
+### Step 2: Save the Files
+
+Place these two files inside the folder:
+
+```text
+dimensionality_reduction.py
+README.md
+```
+
+Rename this README file to `README.md` if necessary.
+
+### Step 3: Open the Folder in Visual Studio Code
+
+1. Open Visual Studio Code.
+2. Select **File → Open Folder**.
+3. Select `Dimensionality_Reduction_Project`.
+4. Open the terminal using **Terminal → New Terminal**.
+
+### Step 4: Check Python
+
+Run:
+
+```powershell
+python --version
+```
+
+If that command is not recognized, try:
+
+```powershell
+py --version
+```
+
+### Step 5: Run the Program
+
+If Python is available through `python`, run:
+
+```powershell
 python dimensionality_reduction.py
 ```
 
-Or specify the dataset:
+Otherwise, run:
 
-```bash
-python dimensionality_reduction.py --data student-mat.csv
+```powershell
+py dimensionality_reduction.py
 ```
 
-For testing only, the program also supports artificial demonstration data:
+### Step 6: Wait for Execution
 
-```bash
-python dimensionality_reduction.py --demo
-```
+On the first run, the program may:
 
-Use the real UCI dataset for your final assignment results.
+1. Download the UCI dataset.
+2. Install missing Python packages.
+3. Load and preprocess the dataset.
+4. Perform feature selection.
+5. Run the six feature-extraction demonstrations.
+6. Train and evaluate the Random Forest classifier.
+7. Save plots and the evaluation report in the `results` folder.
 
-## Step 5: View the Results
+Do not close the terminal while the program is running.
 
-After running the program, the generated visualizations are saved inside the `results` folder.
+---
 
-# 11. Required Libraries
+## 13. Expected Outputs
 
-The project uses the following Python libraries:
+The program saves the following output files in the `results` folder:
 
-1. **Pandas:** Used for loading and manipulating datasets.
-2. **NumPy:** Used for numerical calculations.
-3. **Matplotlib:** Used for creating visualizations.
-4. **Scikit-learn:** Used for preprocessing, feature selection, classification, and dimensionality reduction.
-5. **UMAP-learn:** Used for implementing UMAP.
-6. **TensorFlow:** Used for implementing the Autoencoder neural network.
+| File | Purpose |
+|---|---|
+| `01_pca.png` | Two-dimensional PCA visualization |
+| `02_lda.png` | LDA class-separation visualization |
+| `03_tsne.png` | t-SNE local-similarity visualization |
+| `04_umap.png` | UMAP visualization |
+| `05_autoencoder.png` | Autoencoder compressed representation |
+| `06_ica.png` | ICA independent-component visualization |
+| `07_confusion_matrix.png` | Random Forest confusion matrix |
+| `model_evaluation.txt` | Accuracy, classification report, and confusion matrix values |
 
-Install all dependencies using:
+The terminal also displays the selected features and model evaluation information.
 
-```bash
-pip install -r requirements.txt
-```
+---
 
-# 12. References
+## 14. Interpretation of the Results
 
-1. UCI Machine Learning Repository – Student Performance Dataset.
-2. Scikit-learn Documentation – Machine Learning and Dimensionality Reduction.
-3. UMAP Documentation – Uniform Manifold Approximation and Projection.
-4. TensorFlow Documentation – Neural Networks and Autoencoders.
+The generated plots provide visual demonstrations of how each method transforms the student data into a lower-dimensional representation.
+
+- **PCA:** Shows directions that preserve high variance.
+- **LDA:** Shows a projection designed to separate Pass and Fail classes.
+- **t-SNE:** Shows local neighborhood relationships.
+- **UMAP:** Shows a lower-dimensional representation intended to preserve local and some global structure.
+- **Autoencoder:** Shows a compressed representation learned by a neural network.
+- **ICA:** Shows estimated independent components.
+
+The plots are not, by themselves, proof that one method is better than another. Their purpose is to demonstrate the different dimensionality-reduction approaches. The classification report and confusion matrix provide the model's prediction evaluation.
+
+---
+
+## 15. Limitations
+
+1. The project uses the Mathematics dataset only; it does not combine the Mathematics and Portuguese files.
+2. The Pass/Fail target is created from the final grade `G3` using the threshold of 10.
+3. Earlier grades `G1` and `G2` are included as predictors, so the task is not an early-year prediction.
+4. PCA, t-SNE, UMAP, ICA, and the autoencoder are demonstrated as transformations and visualizations; their plots do not directly establish improved classification accuracy.
+5. t-SNE and UMAP visualizations can change with parameter settings and random initialization.
+6. ICA results depend on the suitability of the independent-component assumptions.
+7. The preprocessing in this script is fitted before the train/test split. A stricter evaluation should fit preprocessing only on the training data.
+8. The program requires compatible Python packages and an internet connection for initial setup.
+
+---
+
+## 16. Conclusion
+
+This project demonstrates how dimensionality reduction can be applied to the UCI Student Performance Dataset.
+
+It explains and implements three feature-selection techniques:
+
+- Filter Method using SelectKBest and ANOVA F-test.
+- Wrapper Method using Recursive Feature Elimination.
+- Embedded Method using Random Forest feature importance.
+
+It also demonstrates six feature-extraction methods:
+
+- PCA for maximum variance.
+- LDA for class separation.
+- t-SNE for local similarities.
+- UMAP for local and some global structure.
+- Autoencoder for neural compressed representation.
+- ICA for independent components.
+
+Finally, a Random Forest classifier is trained to predict whether a student passes or fails. The project produces visualizations and evaluation results to support understanding of dimensionality reduction and student-performance prediction.
+
+---
+
+## 17. Dataset Reference
+
+Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository.
+
+Official dataset page:  
+https://archive.ics.uci.edu/dataset/320/student+performance
+
+DOI:  
+https://doi.org/10.24432/C5TG7T
+
+License: CC BY 4.0.
