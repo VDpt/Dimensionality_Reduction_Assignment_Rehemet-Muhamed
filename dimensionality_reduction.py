@@ -10,7 +10,7 @@ https://archive.ics.uci.edu/dataset/320/student+performance
 
 This program:
 1. Downloads the real UCI Mathematics student dataset when it is not available locally.
-2. Preprocesses numeric and categorical features.
+2. Splits the data, then preprocesses numeric and categorical features using training data only.
 3. Demonstrates Filter, Wrapper, and Embedded feature selection.
 4. Demonstrates PCA, LDA, t-SNE, UMAP, Autoencoder, and ICA.
 5. Trains a Random Forest model to predict Pass/Fail.
@@ -125,13 +125,11 @@ def load_dataset():
 # 4. Preprocessing
 # ---------------------------------------------------------------------
 
-def preprocess_data(df):
+def prepare_raw_data(df):
     """
-    Create a binary target from G3:
-      Fail = final grade below 10
-      Pass = final grade 10 or above
+    Create the Pass/Fail target and return raw input features.
 
-    G3 is removed from the input features to avoid target leakage.
+    G3 is removed from X because it is used to create y.
     G1 and G2 are retained as earlier-period grades.
     """
     if "G3" not in df.columns:
@@ -139,7 +137,17 @@ def preprocess_data(df):
 
     y = (df["G3"] >= 10).astype(int)
     X = df.drop(columns=["G3"]).copy()
+    return X, y.to_numpy()
 
+
+def build_preprocessor(X):
+    """
+    Build preprocessing pipelines.
+
+    IMPORTANT: This preprocessor is fitted only on the training data.
+    The fitted transformer is then used to transform the test data.
+    This prevents preprocessing data leakage.
+    """
     numeric_columns = X.select_dtypes(include=["number"]).columns.tolist()
     categorical_columns = X.select_dtypes(exclude=["number"]).columns.tolist()
 
@@ -159,22 +167,10 @@ def preprocess_data(df):
         ("onehot", encoder)
     ])
 
-    preprocessor = ColumnTransformer(transformers=[
+    return ColumnTransformer(transformers=[
         ("numeric", numeric_pipeline, numeric_columns),
         ("categorical", categorical_pipeline, categorical_columns)
     ])
-
-    X_processed = preprocessor.fit_transform(X)
-    X_processed = np.asarray(X_processed, dtype=np.float64)
-
-    try:
-        feature_names = preprocessor.get_feature_names_out()
-    except Exception:
-        feature_names = np.array(
-            [f"feature_{i + 1}" for i in range(X_processed.shape[1])]
-        )
-
-    return X_processed, y.to_numpy(), np.asarray(feature_names)
 
 # ---------------------------------------------------------------------
 # 5. Feature Selection
@@ -414,16 +410,27 @@ def main():
     print("\nFirst five rows:")
     print(df.head())
 
-    X, y, feature_names = preprocess_data(df)
+    X_raw, y = prepare_raw_data(df)
     print("\nTarget distribution (0 = Fail, 1 = Pass):")
     print(pd.Series(y).value_counts().sort_index())
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y,
+    # Split the raw data BEFORE fitting imputers, encoders, or scalers.
+    X_train_raw, X_test_raw, y_train, y_test = train_test_split(
+        X_raw, y,
         test_size=0.25,
         random_state=RANDOM_STATE,
         stratify=y
     )
+
+    # Fit preprocessing only on training data, then transform both sets.
+    preprocessor = build_preprocessor(X_train_raw)
+    X_train = preprocessor.fit_transform(X_train_raw)
+    X_test = preprocessor.transform(X_test_raw)
+
+    X_train = np.asarray(X_train, dtype=np.float64)
+    X_test = np.asarray(X_test, dtype=np.float64)
+
+    feature_names = np.asarray(preprocessor.get_feature_names_out())
 
     # Feature selection is fitted using only the training data.
     feature_selection(X_train, y_train, feature_names)
