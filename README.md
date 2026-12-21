@@ -1,258 +1,249 @@
-DIMENSIONALITY REDUCTION USING PCA AND LDA
-===========================================
+# DIMENSIONALITY REDUCTION USING STUDENT PERFORMANCE PREDICTION
 
-STUDENT INFORMATION
--------------------
-Name: **Rehemet Muhamed**
-ID:   **1618/16**
+## Student Information
 
+**Name:** Rehemet Muhamed
 
-1. PROJECT OVERVIEW
--------------------
-This project demonstrates two common dimensionality reduction algorithms
-in machine learning:
+**ID:** 1618/16
 
-1. PCA - Principal Component Analysis
-2. LDA - Linear Discriminant Analysis
+## 1. Introduction
 
-Dimensionality reduction is the process of reducing the number of features
-(columns or variables) in a dataset while keeping as much useful information
-as possible.
+### What is Dimensionality Reduction?
 
-The Python program demonstrates both algorithms using small student
-performance datasets. It prints the original datasets, the reduced datasets,
-and the explained variance results.
+Dimensionality Reduction is a machine learning technique used to reduce the number of features (variables or attributes) in a dataset while preserving as much important information as possible.
 
+In this project, dimensionality reduction is applied to a Student Performance Prediction dataset to reduce unnecessary features and identify the most important information affecting students' academic performance.
 
-2. PROJECT OBJECTIVES
----------------------
-The objectives of this project are to:
+### Project Objective
 
-- Understand the meaning of dimensionality reduction.
-- Demonstrate how PCA reduces the number of features.
-- Demonstrate how LDA transforms data using known class labels.
-- Compare the main purposes of PCA and LDA.
-- Display the results produced by both algorithms.
+The main objectives are:
+- Reduce the number of features in the student performance dataset.
+- Identify important factors affecting academic performance.
+- Compare different dimensionality reduction algorithms.
+- Visualize high-dimensional student data in lower dimensions.
+- Understand how dimensionality reduction improves data analysis.
 
+## 2. How Dimensionality Reduction Works
 
-3. PROJECT FILE
----------------
-dimensionality_reduction.py
+Dimensionality reduction works by transforming or selecting the original features into a smaller set of meaningful features.
 
-This is the main Python program. It contains the implementation and examples
-for both PCA and LDA. The program displays its results in the terminal.
+The general process includes:
+1. Load the student performance dataset.
+2. Explore the dataset and identify its features.
+3. Clean and preprocess the data.
+4. Select important features.
+5. Apply dimensionality reduction algorithms.
+6. Transform the original dataset into fewer dimensions.
+7. Visualize and compare the results.
 
-README.txt
+## 3. Feature Selection Techniques with Examples
 
-This file explains the project, the algorithms, the examples, the required
-libraries, and how to run the program.
+Feature Selection selects the most relevant original features without creating new features.
 
+For Student Performance Prediction, possible important features include:
 
-4. REQUIREMENTS
----------------
-You need:
+- Study time
+- Absences
+- Previous grades
+- Family educational support
+- Internet access
+- Parental education
+- School support
 
-- Python 3 installed on your computer.
+### Feature Selection Techniques
+
+**1. Filter Method**
+
+Uses statistical measurements to identify relevant features.
+
+Example: Correlation analysis can identify relationships between study time and final grades.
+
+**2. Wrapper Method**
+
+Evaluates different feature combinations using a machine learning model.
+
+Example: Recursive Feature Elimination (RFE) selects features that contribute most to predicting student performance.
+
+**3. Embedded Method**
+
+Performs feature selection during model training.
+
+Example: Random Forest feature importance identifies which student characteristics contribute most to prediction.
+
+## 4. Feature Extraction Algorithms
+
+Feature Extraction transforms original features into a smaller number of new features.
+
+### A. PCA – Principal Component Analysis
+
+**What is PCA?**
+
+PCA is an unsupervised dimensionality reduction algorithm that transforms original features into new principal components.
+
+**How it works:**
+
+1. Standardizes the dataset.
+2. Calculates relationships between features.
+3. Identifies directions with maximum variance.
+4. Selects the principal components.
+5. Transforms the original data into fewer dimensions.
+
+**Application:**
+
+PCA can reduce student-related features into two principal components for visualization while preserving as much variance as possible.
+
+### B. LDA – Linear Discriminant Analysis
+
+**What is LDA?**
+
+LDA is a supervised dimensionality reduction technique that finds combinations of features that maximize separation between different classes.
+
+**How it works:**
+
+1. Identifies student performance classes.
+2. Calculates differences between class means.
+3. Measures variation within each class.
+4. Finds projections that maximize class separation.
+5. Transforms the data into a lower-dimensional representation.
+
+**Application:**
+
+Students can be classified into performance categories such as Pass and Fail. LDA helps identify combinations of features that distinguish these groups.
+
+### C. t-SNE – t-Distributed Stochastic Neighbor Embedding
+
+**What is t-SNE?**
+
+t-SNE is a nonlinear dimensionality reduction algorithm mainly used for visualizing high-dimensional data.
+
+**How it works:**
+
+1. Measures similarities between data points.
+2. Preserves local similarities.
+3. Maps the data into a lower-dimensional space.
+4. Visualizes similar student records closer together.
+
+**Application:**
+
+t-SNE can visualize groups of students with similar academic performance patterns.
+
+### D. UMAP – Uniform Manifold Approximation and Projection
+
+**What is UMAP?**
+
+UMAP is a nonlinear dimensionality reduction algorithm that preserves local structure and some global structure.
+
+**How it works:**
+
+1. Identifies neighboring data points.
+2. Builds a representation of the data structure.
+3. Creates a lower-dimensional representation.
+4. Preserves important relationships between observations.
+
+**Application:**
+
+UMAP can visualize student groups based on their academic characteristics and performance.
+
+### E. Autoencoder
+
+**What is an Autoencoder?**
+
+An Autoencoder is a neural network that learns compressed representations of input data.
+
+**How it works:**
+
+1. The encoder receives the original student features.
+2. It compresses the information into a smaller representation.
+3. The decoder reconstructs the original input.
+4. The network learns meaningful compressed features.
+
+**Application:**
+
+An Autoencoder can compress student information into a smaller representation while retaining important patterns.
+
+### F. ICA – Independent Component Analysis
+
+**What is ICA?**
+
+ICA is a dimensionality reduction technique that separates data into statistically independent components.
+
+**How it works:**
+
+1. Receives the original dataset.
+2. Identifies statistical relationships between variables.
+3. Estimates independent components.
+4. Transforms the data into independent representations.
+
+**Application:**
+
+ICA can identify independent patterns within student academic and behavioral information.
+
+## 5. Python Implementation
+
+The Python implementation demonstrates all six feature extraction algorithms:
+
+1. PCA
+2. LDA
+3. t-SNE
+4. UMAP
+5. Autoencoder
+6. ICA
+
+It also demonstrates feature selection using appropriate techniques.
+
+## 6. Results and Discussion
+
+The results section compares the six algorithms based on their dimensionality reduction capabilities.
+
+- PCA: Preserves maximum variance.
+- LDA: Maximizes class separation.
+- t-SNE: Preserves local similarities.
+- UMAP: Preserves local and some global structure.
+- Autoencoder: Learns compressed representations.
+- ICA: Separates statistically independent components.
+
+The visualizations help explain how each algorithm represents student performance data.
+
+## 7. Conclusion
+
+This project demonstrates how dimensionality reduction techniques can be applied to Student Performance Prediction.
+
+Feature selection identifies the most relevant original features, while feature extraction transforms the original dataset into lower-dimensional representations.
+
+By implementing PCA, LDA, t-SNE, UMAP, Autoencoder, and ICA, the project demonstrates different approaches to reducing dimensionality and understanding student performance data.
+
+## 8. How to Run the Project
+
+### Step 1: Install Python
+
+Install Python on your computer.
+
+### Step 2: Install Required Libraries
+
+Run:
+
+```bash
+pip install pandas numpy matplotlib seaborn scikit-learn umap-learn tensorflow
+```
+
+### Step 3: Run the Python File
+
+```bash
+python dimensionality_reduction.py
+```
+
+### Step 4: View Results
+
+The program displays the results and visualizations generated by the dimensionality reduction algorithms.
+
+## 9. Required Libraries
+
 - pandas
+- numpy
+- matplotlib
+- seaborn
 - scikit-learn
-
-The program uses the following Python libraries:
-
-- pandas: creates and displays the example datasets.
-- StandardScaler from scikit-learn: standardizes feature values.
-- PCA from scikit-learn: performs Principal Component Analysis.
-- LinearDiscriminantAnalysis from scikit-learn: performs Linear
-  Discriminant Analysis.
-
-
-5. INSTALLATION
----------------
-Open a terminal (Command Prompt, PowerShell, or the VS Code terminal).
-
-Install the required libraries by running:
-
-    python -m pip install pandas scikit-learn
-
-Wait until the installation is completed.
-
-
-6. HOW TO RUN THE PROGRAM
--------------------------
-1. Save dimensionality_reduction.py and README.txt in the same folder.
-2. Open that folder in VS Code, or open a terminal in that folder.
-3. Run the following command:
-
-    python dimensionality_reduction.py
-
-The program will execute the PCA example first and then the LDA example.
-The results will be displayed in the terminal.
-
-
-7. EXAMPLE 1:PCA (PRINCIPAL COMPONENT ANALYSIS)
-------------------------------------------------
-Definition:
-PCA is an unsupervised dimensionality reduction algorithm. It transforms
-features into new variables called principal components. The first principal
-component captures the greatest possible variance in the data. The next
-component captures as much remaining variance as possible while being
-uncorrelated with the previous component.
-
-Does PCA use class labels?
-No. PCA does not need class labels to perform dimensionality reduction.
-
-Example used in the Python program:
-The PCA example uses student marks in three subjects:
-
-- Math
-- Physics
-- Chemistry
-
-These are the original three features. The program reduces them to two
-principal components:
-
-- PC1 (Principal Component 1)
-- PC2 (Principal Component 2)
-
-How PCA works in this example:
-1. The program creates a dataset containing the three subject marks.
-2. StandardScaler standardizes the feature values.
-3. PCA is applied with n_components=2.
-4. The three original features are transformed into two components.
-5. The program prints the reduced dataset and the explained variance ratio.
-
-Scientific idea behind PCA:
-PCA examines the variation and relationships among the features. It finds
-new directions (principal components) that capture the greatest variance.
-The components are based on the mathematical properties of the data,
-including eigenvectors and eigenvalues of the covariance structure.
-
-Meaning of explained variance:
-The explained variance ratio indicates how much of the dataset's variation
-is represented by each principal component. For example, if PC1 explains
-80% of the variance and PC2 explains 15%, the two components together
-represent 95% of the original variance.
-
-
-8. EXAMPLE 2: LDA (LINEAR DISCRIMINANT ANALYSIS)
-------------------------------------------------
-Definition:
-LDA is a supervised dimensionality reduction algorithm. It uses known
-class labels and finds directions that separate the classes as clearly
-as possible.
-
-Does LDA use class labels?
-Yes. LDA uses the class labels when finding the discriminant components.
-
-Example used in the Python program:
-The LDA example uses student marks in three subjects:
-
-- Math
-- English
-- Science
-
-The students are assigned to three performance classes:
-
-- Excellent
-- Good
-- Poor
-
-The program reduces the three original features to two discriminant
-components:
-
-- LD1 (Linear Discriminant 1)
-- LD2 (Linear Discriminant 2)
-
-How LDA works in this example:
-1. The program creates a dataset containing subject marks and performance
-   labels.
-2. The subject marks are separated from the performance labels.
-3. StandardScaler standardizes the input features.
-4. LDA uses the feature values and their class labels.
-5. The program transforms the three features into two discriminant
-   components.
-6. The reduced dataset is printed together with each student's class label.
-7. The program prints the explained variance ratio for the discriminant
-   components.
-
-Scientific idea behind LDA:
-LDA calculates how the classes differ from one another. It considers:
-
-- Within-class variation: how spread out the data points are inside each
-  class.
-- Between-class variation: how far apart the class means are.
-
-LDA searches for directions that make the classes well separated. In simple
-terms, it tries to keep members of the same class close together while
-making different classes far apart.
-
-Important rule:
-The maximum number of LDA components is the smaller of:
-    number of features
-    number of classes minus 1
-
-In this example there are three classes, so the maximum number of components
-is 3 - 1 = 2. Therefore, the program uses n_components=2.
-
-
-9. PCA AND LDA: MAIN DIFFERENCES
---------------------------------
-PCA:
-- Full name: Principal Component Analysis.
-- Learning type: Unsupervised.
-- Uses class labels: No.
-- Main objective: Preserve as much data variance as possible.
-- Example in this project: Reduce Math, Physics, and Chemistry marks to
-  PC1 and PC2.
-
-LDA:
-- Full name: Linear Discriminant Analysis.
-- Learning type: Supervised.
-- Uses class labels: Yes.
-- Main objective: Find directions that separate known classes.
-- Example in this project: Reduce Math, English, and Science marks while
-  considering Excellent, Good, and Poor performance classes.
-
-
-10. EXPECTED PROGRAM OUTPUT
----------------------------
-When you run the Python file, the terminal displays:
-
-PCA section:
-- A heading for Principal Component Analysis.
-- The original student marks dataset with three features.
-- The reduced dataset with PC1 and PC2.
-- The explained variance ratio for PC1 and PC2.
-- The total variance retained by the selected components.
-
-LDA section:
-- A heading for Linear Discriminant Analysis.
-- The original student dataset and performance labels.
-- The reduced dataset with LD1 and LD2.
-- The performance class for each student.
-- The explained variance ratio for LD1 and LD2.
-- The total discriminant variance represented.
-
-Final summary:
-- PCA is unsupervised and does not use class labels.
-- PCA aims to preserve maximum variance.
-- LDA is supervised and uses class labels.
-- LDA aims to separate known classes.
-
-The exact numerical values are calculated by the program when it runs.
-
-11. CONCLUSION
---------------
-PCA and LDA are both dimensionality reduction techniques, but they have
-different goals.
-
-PCA reduces the number of features by preserving the greatest possible
-variance in the data. It does not require class labels.
-
-LDA uses class labels and finds new directions that help separate the
-different classes.
-
-This project demonstrates both algorithms with student-mark examples and
-shows their reduced datasets and results in the terminal.
-
+- umap-learn
+- tensorflow
 
 
