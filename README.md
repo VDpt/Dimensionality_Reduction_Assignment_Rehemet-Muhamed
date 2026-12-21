@@ -434,30 +434,6 @@ Install all dependencies using:
 ```bash
 pip install -r requirements.txt
 ```
-
-# 12. Project Folder Structure
-
-```text
-Dimensionality_Reduction_Student_Performance/
-│
-├── dimensionality_reduction.py
-│
-├── README.md
-│
-├── requirements.txt
-│
-├── student-mat.csv
-│
-└── results/
-    ├── feature_selection_random_forest.png
-    ├── pca.png
-    ├── lda.png
-    ├── tsne.png
-    ├── umap.png
-    ├── autoencoder.png
-    └── ica.png
-```
-
 # 13. References
 
 1. UCI Machine Learning Repository – Student Performance Dataset.
