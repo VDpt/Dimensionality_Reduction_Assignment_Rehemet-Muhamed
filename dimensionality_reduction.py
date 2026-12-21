@@ -1,62 +1,80 @@
 """
-DIMENSIONALITY REDUCTION USING STUDENT PERFORMANCE PREDICTION
-============================================================
-
+DIMENSIONALITY REDUCTION USING UCI STUDENT PERFORMANCE DATASET
 Name: Rehemet Muhamed
- ID:   1618/16
+ID: 1618/16
 
-Assignment demonstrations:
-1. Feature Selection:
-   - Filter: SelectKBest with ANOVA F-test
-   - Wrapper: Recursive Feature Elimination (RFE)
-   - Embedded: Random Forest feature importance
-2. PCA: preserves as much variance as possible.
-3. LDA: finds projections that maximize class separation.
-4. t-SNE: preserves local similarities for visualization.
-5. UMAP: preserves local structure and some global structure.
-6. Autoencoder: learns compressed representations using a neural network.
-7. ICA: estimates statistically independent components.
-
-DATASET
--------
-Use the UCI Student Performance dataset. Download student-mat.csv or
-student-por.csv and put it in the same folder as this Python file.
-
-The CSV file is semicolon-separated. The program uses G3 (final grade)
-to create the target classes:
-    Pass = G3 >= 10
-    Fail = G3 < 10
-
-G3 is removed from the input features to avoid directly using the target
-as an input. Other available columns, including G1 and G2, remain inputs.
-
-INSTALL
--------
-    pip install -r requirements.txt
-
-RUN WITH REAL DATA
-------------------
+Run:
     python dimensionality_reduction.py
-or:
-    python dimensionality_reduction.py --data student-por.csv
 
-OPTIONAL DEMONSTRATION DATA
----------------------------
-For testing only (not for final assignment results):
-    python dimensionality_reduction.py --demo
+The script automatically:
+1. Installs missing Python packages (where installation is supported).
+2. Downloads the official UCI Student Performance ZIP if the CSV is missing.
+3. Extracts student-mat.csv.
+4. Runs feature selection, classification, PCA, LDA, t-SNE, UMAP, Autoencoder, and ICA.
+5. Saves plots in the results/ folder.
 
-OUTPUT
-------
-The program saves plots in the results/ folder.
+Dataset:
+https://archive.ics.uci.edu/dataset/320/student+performance
+
+Note:
+- Uses the real UCI Mathematics dataset (student-mat.csv), not artificial demo data.
+- G3 is the final-grade target: Fail < 10, Pass >= 10.
+- G3 is removed from input features. G1 and G2 remain as predictors.
 """
 
 from pathlib import Path
-import argparse
 import sys
+import subprocess
+import importlib.util
+import urllib.request
+import zipfile
 import warnings
 
+# -------------------- AUTOMATIC PACKAGE SETUP --------------------
+
+PACKAGE_IMPORTS = {
+    "numpy": "numpy",
+    "pandas": "pandas",
+    "matplotlib": "matplotlib",
+    "sklearn": "scikit-learn",
+    "umap": "umap-learn",
+    "tensorflow": "tensorflow",
+}
+
+def install_missing_packages():
+    """Install missing packages automatically using the current Python interpreter."""
+    missing = []
+    for module_name, package_name in PACKAGE_IMPORTS.items():
+        if importlib.util.find_spec(module_name) is None:
+            missing.append(package_name)
+
+    if not missing:
+        print("All required packages are already installed.")
+        return
+
+    print("\nInstalling missing packages:", ", ".join(missing))
+    print("This may take several minutes, especially for TensorFlow.")
+    try:
+        subprocess.check_call(
+            [sys.executable, "-m", "pip", "install", "--upgrade"] + missing
+        )
+    except subprocess.CalledProcessError:
+        print("\nAutomatic package installation was not completed.")
+        print("Try this command manually:")
+        print(
+            f'"{sys.executable}" -m pip install numpy pandas matplotlib '
+            "scikit-learn umap-learn tensorflow"
+        )
+        raise SystemExit(1)
+
+
+install_missing_packages()
+
+# Imports are done after package installation.
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")  # Save plots without requiring an interactive display.
 import matplotlib.pyplot as plt
 
 from sklearn.compose import ColumnTransformer
@@ -76,99 +94,86 @@ from sklearn.exceptions import ConvergenceWarning
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 RANDOM_STATE = 42
-OUTPUT_DIR = Path("results")
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+OUTPUT_DIR = BASE_DIR / "results"
+DATASET_URL = "https://archive.ics.uci.edu/static/public/320/student+performance.zip"
+ZIP_PATH = DATA_DIR / "student+performance.zip"
+CSV_PATH = DATA_DIR / "student-mat.csv"
 
 
-def create_demo_data(n=500):
-    """Create artificial data only when the user explicitly requests --demo."""
-    rng = np.random.default_rng(RANDOM_STATE)
+# -------------------- DOWNLOAD REAL UCI DATASET --------------------
 
-    studytime = rng.integers(1, 5, n)
-    absences = np.clip(rng.poisson(4, n), 0, 25)
-    failures = rng.integers(0, 3, n)
-    goout = rng.integers(1, 6, n)
-    freetime = rng.integers(1, 6, n)
-    health = rng.integers(1, 6, n)
-    age = rng.integers(15, 23, n)
-    internet = rng.choice(["yes", "no"], n, p=[0.85, 0.15])
-    schoolsup = rng.choice(["yes", "no"], n, p=[0.25, 0.75])
-    higher = rng.choice(["yes", "no"], n, p=[0.9, 0.1])
-    activities = rng.choice(["yes", "no"], n)
+def get_uci_dataset():
+    """Find the Mathematics CSV or download and extract it from UCI."""
+    DATA_DIR.mkdir(exist_ok=True)
 
-    noise = rng.normal(0, 2.0, n)
-    grade = (
-        7.0 + studytime * 1.25 - absences * 0.16 - failures * 1.7
-        - goout * 0.25 + (internet == "yes") * 0.4
-        + (higher == "yes") * 0.6 + noise
-    )
-    grade = np.clip(np.rint(grade), 0, 20).astype(int)
+    # Prefer the CSV beside the script or in the data folder.
+    possible_files = [
+        BASE_DIR / "student-mat.csv",
+        DATA_DIR / "student-mat.csv",
+    ]
+    for path in possible_files:
+        if path.is_file():
+            print(f"Using existing UCI dataset: {path}")
+            return path
 
-    return pd.DataFrame({
-        "studytime": studytime,
-        "absences": absences,
-        "failures": failures,
-        "goout": goout,
-        "freetime": freetime,
-        "health": health,
-        "age": age,
-        "internet": internet,
-        "schoolsup": schoolsup,
-        "higher": higher,
-        "activities": activities,
-        "G3": grade
-    })
+    print("\nDownloading the official UCI Student Performance dataset...")
+    try:
+        request = urllib.request.Request(
+            DATASET_URL,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            ZIP_PATH.write_bytes(response.read())
 
+        with zipfile.ZipFile(ZIP_PATH, "r") as archive:
+            member = next(
+                (name for name in archive.namelist()
+                 if name.lower().endswith("student-mat.csv")),
+                None
+            )
+            if member is None:
+                raise FileNotFoundError(
+                    "student-mat.csv was not found inside the downloaded UCI ZIP."
+                )
+            extracted = archive.read(member)
+            CSV_PATH.write_bytes(extracted)
 
-def load_data(csv_path):
-    """Load a real UCI CSV file, or create demo data when --demo is selected."""
-    if csv_path is None:
-        candidates = [Path("student-mat.csv"), Path("student-por.csv")]
-        for candidate in candidates:
-            if candidate.is_file():
-                csv_path = candidate
-                break
+        print(f"Dataset downloaded and extracted to: {CSV_PATH}")
+        return CSV_PATH
 
-    if csv_path is None:
-        raise FileNotFoundError(
-            "Student dataset was not found. Put student-mat.csv or "
-            "student-por.csv beside this script, or run with --data FILE."
+    except Exception as error:
+        raise RuntimeError(
+            "Could not download the UCI dataset automatically.\n"
+            "Check your internet connection, then download the ZIP from:\n"
+            "https://archive.ics.uci.edu/dataset/320/student+performance\n"
+            "Extract student-mat.csv into this folder:\n"
+            f"{DATA_DIR}\n"
+            f"Download error: {error}"
         )
 
-    csv_path = Path(csv_path)
-    if not csv_path.is_file():
-        raise FileNotFoundError(f"Dataset file does not exist: {csv_path}")
 
+# -------------------- DATA PREPARATION --------------------
+
+def load_and_prepare_data(csv_path):
     data = pd.read_csv(csv_path, sep=";")
+
     if "G3" not in data.columns:
         raise ValueError(
-            "The dataset must contain the 'G3' final-grade column. "
-            "Check that you downloaded the UCI Student Performance CSV."
+            "The CSV does not contain G3. Please use the official "
+            "UCI student-mat.csv or student-por.csv file."
         )
 
-    print(f"Real dataset loaded: {csv_path.resolve()}")
-    return data, True
-
-
-def prepare_data(data):
-    """Split data first, then fit preprocessing only on training predictors."""
-    data = data.copy()
     data["G3"] = pd.to_numeric(data["G3"], errors="coerce")
-    data = data.dropna(subset=["G3"])
+    data = data.dropna(subset=["G3"]).copy()
 
-    if len(data) < 10:
-        raise ValueError("The dataset has too few valid rows for this demonstration.")
-
-    # Binary target: 0 = Fail, 1 = Pass.
+    # Binary classification target: 0 = Fail, 1 = Pass.
     y = (data["G3"] >= 10).astype(int)
     X = data.drop(columns=["G3"])
 
-    if y.nunique() != 2:
-        raise ValueError(
-            "The target contains only one class after applying the Pass/Fail rule. "
-            "The dataset must contain both Pass and Fail records."
-        )
-    if y.value_counts().min() < 2:
-        raise ValueError("Each target class needs at least two records for stratified splitting.")
+    if y.nunique() != 2 or y.value_counts().min() < 2:
+        raise ValueError("The dataset must contain enough Pass and Fail records.")
 
     numeric_columns = X.select_dtypes(include=["number"]).columns.tolist()
     categorical_columns = X.select_dtypes(exclude=["number"]).columns.tolist()
@@ -177,43 +182,48 @@ def prepare_data(data):
     if numeric_columns:
         numeric_pipeline = Pipeline([
             ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler())
+            ("scaler", StandardScaler()),
         ])
         transformers.append(("numeric", numeric_pipeline, numeric_columns))
 
     if categorical_columns:
         categorical_pipeline = Pipeline([
             ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("onehot", OneHotEncoder(handle_unknown="ignore"))
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
         ])
         transformers.append(("categorical", categorical_pipeline, categorical_columns))
 
     preprocessor = ColumnTransformer(transformers=transformers)
 
     X_train_raw, X_test_raw, y_train, y_test = train_test_split(
-        X, y, test_size=0.25, random_state=RANDOM_STATE, stratify=y
+        X, y,
+        test_size=0.25,
+        random_state=RANDOM_STATE,
+        stratify=y
     )
 
     X_train = preprocessor.fit_transform(X_train_raw)
     X_test = preprocessor.transform(X_test_raw)
 
-    # Convert sparse matrices to dense arrays for the algorithms used here.
     if hasattr(X_train, "toarray"):
         X_train = X_train.toarray()
         X_test = X_test.toarray()
 
     feature_names = preprocessor.get_feature_names_out()
+
     return (
         np.asarray(X_train, dtype=float),
         np.asarray(X_test, dtype=float),
         y_train.to_numpy(),
         y_test.to_numpy(),
-        feature_names
+        feature_names,
+        data,
     )
 
 
-def plot_embedding(embedding, labels, title, filename, xlabel, ylabel):
-    """Save and display a two-dimensional embedding plot."""
+# -------------------- PLOTTING --------------------
+
+def save_embedding_plot(embedding, labels, title, filename, xlabel, ylabel):
     plt.figure(figsize=(8, 6))
     labels = np.asarray(labels)
 
@@ -237,41 +247,35 @@ def plot_embedding(embedding, labels, title, filename, xlabel, ylabel):
 
     output_path = OUTPUT_DIR / filename
     plt.savefig(output_path, dpi=300)
-    plt.show()
     plt.close()
-    print(f"Saved plot: {output_path}")
+    print(f"Saved: {output_path}")
 
+
+# -------------------- FEATURE SELECTION --------------------
 
 def run_feature_selection(X_train, y_train, feature_names):
-    """Demonstrate filter, wrapper, and embedded feature selection methods."""
     print("\n" + "=" * 65)
     print("FEATURE SELECTION")
     print("=" * 65)
 
     k = min(10, X_train.shape[1])
 
-    # 1. Filter method.
-    filter_selector = SelectKBest(score_func=f_classif, k=k)
-    filter_selector.fit(X_train, y_train)
-    filter_indices = filter_selector.get_support(indices=True)
+    # Filter: SelectKBest with ANOVA F-test.
+    selector = SelectKBest(score_func=f_classif, k=k)
+    selector.fit(X_train, y_train)
+    print("\n1. FILTER METHOD - SelectKBest (ANOVA F-test)")
+    for index in selector.get_support(indices=True):
+        print("  ", feature_names[index])
 
-    print("\n1. FILTER METHOD - SelectKBest with ANOVA F-test")
-    for index in filter_indices:
-        print(f"   {feature_names[index]}")
-
-    # 2. Wrapper method.
-    wrapper_estimator = LogisticRegression(
-        max_iter=2000, random_state=RANDOM_STATE
-    )
-    rfe = RFE(estimator=wrapper_estimator, n_features_to_select=k)
+    # Wrapper: Recursive Feature Elimination.
+    estimator = LogisticRegression(max_iter=2000, random_state=RANDOM_STATE)
+    rfe = RFE(estimator=estimator, n_features_to_select=k)
     rfe.fit(X_train, y_train)
-    rfe_indices = np.where(rfe.support_)[0]
-
     print("\n2. WRAPPER METHOD - Recursive Feature Elimination (RFE)")
-    for index in rfe_indices:
-        print(f"   {feature_names[index]}")
+    for index in np.where(rfe.support_)[0]:
+        print("  ", feature_names[index])
 
-    # 3. Embedded method.
+    # Embedded: Random Forest feature importance.
     forest = RandomForestClassifier(
         n_estimators=250,
         random_state=RANDOM_STATE,
@@ -281,11 +285,10 @@ def run_feature_selection(X_train, y_train, feature_names):
     importance = forest.feature_importances_
     top_indices = np.argsort(importance)[::-1][:k]
 
-    print("\n3. EMBEDDED METHOD - Random Forest feature importance")
+    print("\n3. EMBEDDED METHOD - Random Forest Feature Importance")
     for index in top_indices:
-        print(f"   {feature_names[index]} (importance={importance[index]:.4f})")
+        print(f"  {feature_names[index]}: {importance[index]:.4f}")
 
-    # Save feature importance chart.
     chart_indices = np.argsort(importance)[::-1][:min(15, len(importance))]
     plt.figure(figsize=(10, 6))
     plt.barh(
@@ -295,25 +298,48 @@ def run_feature_selection(X_train, y_train, feature_names):
     plt.title("Random Forest Feature Importance")
     plt.xlabel("Importance")
     plt.tight_layout()
-    chart_path = OUTPUT_DIR / "feature_selection_random_forest.png"
-    plt.savefig(chart_path, dpi=300)
-    plt.show()
+    path = OUTPUT_DIR / "feature_selection_random_forest.png"
+    plt.savefig(path, dpi=300)
     plt.close()
-    print(f"Saved plot: {chart_path}")
+    print(f"Saved: {path}")
 
+
+# -------------------- CLASSIFICATION --------------------
+
+def evaluate_classifier(X_train, X_test, y_train, y_test):
+    print("\n" + "=" * 65)
+    print("STUDENT PERFORMANCE PREDICTION")
+    print("=" * 65)
+
+    model = RandomForestClassifier(
+        n_estimators=250,
+        random_state=RANDOM_STATE,
+        class_weight="balanced"
+    )
+    model.fit(X_train, y_train)
+    predictions = model.predict(X_test)
+
+    print("Target: Fail = G3 below 10; Pass = G3 at least 10")
+    print("Accuracy:", round(accuracy_score(y_test, predictions), 4))
+    print("\nClassification report:")
+    print(classification_report(
+        y_test,
+        predictions,
+        labels=[0, 1],
+        target_names=["Fail", "Pass"],
+        zero_division=0
+    ))
+
+
+# -------------------- FEATURE EXTRACTION METHODS --------------------
 
 def run_pca(X, labels):
     print("\nA. PCA - PRINCIPAL COMPONENT ANALYSIS")
-    if min(X.shape) < 2:
-        print("PCA skipped: at least two samples and two features are required.")
-        return
-
-    model = PCA(n_components=2, random_state=RANDOM_STATE)
-    reduced = model.fit_transform(X)
-    variance = model.explained_variance_ratio_
-    print("Explained variance ratio:", np.round(variance, 4))
-    print("Total variance preserved by two components:", round(variance.sum(), 4))
-    plot_embedding(
+    reduced = PCA(n_components=2, random_state=RANDOM_STATE).fit_transform(X)
+    print("Explained variance ratio:", np.round(
+        PCA(n_components=2, random_state=RANDOM_STATE).fit(X).explained_variance_ratio_, 4
+    ))
+    save_embedding_plot(
         reduced, labels, "PCA - Student Performance", "pca.png",
         "Principal Component 1", "Principal Component 2"
     )
@@ -321,34 +347,24 @@ def run_pca(X, labels):
 
 def run_lda(X, labels):
     print("\nB. LDA - LINEAR DISCRIMINANT ANALYSIS")
-    number_of_classes = len(np.unique(labels))
-    components = min(number_of_classes - 1, X.shape[1])
-
-    if components < 1:
-        print("LDA skipped: at least two classes are required.")
-        return
-
+    components = min(len(np.unique(labels)) - 1, X.shape[1])
     model = LinearDiscriminantAnalysis(n_components=components)
     reduced = model.fit_transform(X, labels)
 
-    # Binary LDA produces one component; pad with zeros for a 2D plot.
+    # Binary classification gives one LDA component; add a zero axis for plotting.
     if reduced.shape[1] == 1:
         reduced = np.column_stack((reduced[:, 0], np.zeros(len(reduced))))
 
-    print(f"Number of LDA component(s): {components}")
-    print("With two classes, LDA can produce at most one component.")
-    plot_embedding(
+    print(f"LDA component count: {components}")
+    print("For two classes, LDA can produce at most one discriminant component.")
+    save_embedding_plot(
         reduced, labels, "LDA - Student Performance", "lda.png",
         "Linear Discriminant 1", "Second axis (zero for binary LDA)"
     )
 
 
 def run_tsne(X, labels):
-    print("\nC. t-SNE - T-DISTRIBUTED STOCHASTIC NEIGHBOR EMBEDDING")
-    if len(X) < 3:
-        print("t-SNE skipped: at least three samples are required.")
-        return
-
+    print("\nC. t-SNE - LOCAL SIMILARITY VISUALIZATION")
     perplexity = min(30, max(2, (len(X) - 1) // 3))
     model = TSNE(
         n_components=2,
@@ -358,21 +374,16 @@ def run_tsne(X, labels):
         random_state=RANDOM_STATE
     )
     reduced = model.fit_transform(X)
-    print(f"Created a 2D visualization using perplexity={perplexity}.")
-    print("t-SNE is mainly for visualization; its axes have no direct meaning.")
-    plot_embedding(
+    print(f"t-SNE completed with perplexity={perplexity}.")
+    save_embedding_plot(
         reduced, labels, "t-SNE - Student Performance", "tsne.png",
         "t-SNE Dimension 1", "t-SNE Dimension 2"
     )
 
 
 def run_umap(X, labels):
-    print("\nD. UMAP - UNIFORM MANIFOLD APPROXIMATION AND PROJECTION")
-    try:
-        import umap
-    except ImportError:
-        print("UMAP not run: install it using: pip install umap-learn")
-        return
+    print("\nD. UMAP - LOCAL AND SOME GLOBAL STRUCTURE")
+    import umap
 
     model = umap.UMAP(
         n_components=2,
@@ -381,8 +392,7 @@ def run_umap(X, labels):
         random_state=RANDOM_STATE
     )
     reduced = model.fit_transform(X)
-    print("UMAP created a two-dimensional representation.")
-    plot_embedding(
+    save_embedding_plot(
         reduced, labels, "UMAP - Student Performance", "umap.png",
         "UMAP Dimension 1", "UMAP Dimension 2"
     )
@@ -390,11 +400,7 @@ def run_umap(X, labels):
 
 def run_autoencoder(X, labels):
     print("\nE. AUTOENCODER - NEURAL NETWORK COMPRESSION")
-    try:
-        import tensorflow as tf
-    except ImportError:
-        print("Autoencoder not run: install it using: pip install tensorflow")
-        return
+    import tensorflow as tf
 
     tf.keras.utils.set_random_seed(RANDOM_STATE)
     input_size = X.shape[1]
@@ -424,9 +430,8 @@ def run_autoencoder(X, labels):
 
     reduced = encoder.predict(X, verbose=0)
     print("Autoencoder learned a two-feature compressed representation.")
-    print("Final training reconstruction loss:",
-          round(float(history.history["loss"][-1]), 5))
-    plot_embedding(
+    print("Final reconstruction loss:", round(float(history.history["loss"][-1]), 5))
+    save_embedding_plot(
         reduced, labels, "Autoencoder - Student Performance", "autoencoder.png",
         "Encoded Feature 1", "Encoded Feature 2"
     )
@@ -434,10 +439,6 @@ def run_autoencoder(X, labels):
 
 def run_ica(X, labels):
     print("\nF. ICA - INDEPENDENT COMPONENT ANALYSIS")
-    if min(X.shape) < 2:
-        print("ICA skipped: at least two samples and two features are required.")
-        return
-
     model = FastICA(
         n_components=2,
         random_state=RANDOM_STATE,
@@ -445,106 +446,70 @@ def run_ica(X, labels):
         tol=0.001
     )
     reduced = model.fit_transform(X)
-    print("ICA estimated two statistically independent components.")
-    plot_embedding(
+    print("ICA estimated two independent components.")
+    save_embedding_plot(
         reduced, labels, "ICA - Student Performance", "ica.png",
         "Independent Component 1", "Independent Component 2"
     )
 
 
-def evaluate_classifier(X_train, X_test, y_train, y_test):
-    """Evaluate a simple Random Forest Pass/Fail baseline classifier."""
-    print("\n" + "=" * 65)
-    print("STUDENT PERFORMANCE CLASSIFICATION (BASELINE)")
-    print("=" * 65)
-
-    classifier = RandomForestClassifier(
-        n_estimators=250,
-        random_state=RANDOM_STATE,
-        class_weight="balanced"
-    )
-    classifier.fit(X_train, y_train)
-    predictions = classifier.predict(X_test)
-
-    print("Target: 0 = Fail (G3 < 10), 1 = Pass (G3 >= 10)")
-    print("Accuracy:", round(accuracy_score(y_test, predictions), 4))
-    print("\nClassification report:")
-    print(classification_report(
-        y_test,
-        predictions,
-        labels=[0, 1],
-        target_names=["Fail", "Pass"],
-        zero_division=0
-    ))
-
+# -------------------- MAIN PROGRAM --------------------
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Dimensionality reduction using Student Performance data."
-    )
-    parser.add_argument(
-        "--data",
-        type=str,
-        default=None,
-        help="Path to student-mat.csv or student-por.csv."
-    )
-    parser.add_argument(
-        "--demo",
-        action="store_true",
-        help="Use artificial demonstration data (not for final assignment results)."
-    )
-    args = parser.parse_args()
-
-    print("=" * 65)
-    print("DIMENSIONALITY REDUCTION - STUDENT PERFORMANCE PREDICTION")
+    print("=" * 70)
+    print("DIMENSIONALITY REDUCTION - UCI STUDENT PERFORMANCE")
     print("Name: Rehemet Muhamed")
     print("ID: 1618/16")
-    print("=" * 65)
+    print("=" * 70)
 
-    try:
-        if args.demo:
-            data = create_demo_data()
-            print("DEMO MODE: artificial data is being used for testing only.")
-        else:
-            data, _ = load_data(args.data)
+    csv_path = get_uci_dataset()
+    print("\nLoading real UCI dataset...")
+    X_train, X_test, y_train, y_test, feature_names, data = load_and_prepare_data(csv_path)
 
-        OUTPUT_DIR.mkdir(exist_ok=True)
-        print("\nDataset shape:", data.shape)
-        print("\nFirst five records:")
-        print(data.head())
-        print("\nFinal grade (G3) summary:")
-        print(data["G3"].describe())
+    OUTPUT_DIR.mkdir(exist_ok=True)
 
-        X_train, X_test, y_train, y_test, feature_names = prepare_data(data)
+    print("\nDataset file:", csv_path)
+    print("Dataset shape:", data.shape)
+    print("\nFirst five records:")
+    print(data.head().to_string(index=False))
+    print("\nFinal grade (G3) summary:")
+    print(data["G3"].describe())
+    print("\nTraining shape:", X_train.shape)
+    print("Testing shape:", X_test.shape)
+    print("Training target distribution:")
+    print(pd.Series(y_train).map({0: "Fail", 1: "Pass"}).value_counts())
 
-        print("\nTraining data shape after preprocessing:", X_train.shape)
-        print("Testing data shape after preprocessing:", X_test.shape)
-        print("Pass/Fail distribution in training data:")
-        print(pd.Series(y_train).map({0: "Fail", 1: "Pass"}).value_counts())
+    run_feature_selection(X_train, y_train, feature_names)
+    evaluate_classifier(X_train, X_test, y_train, y_test)
 
-        run_feature_selection(X_train, y_train, feature_names)
-        evaluate_classifier(X_train, X_test, y_train, y_test)
+    # Run all six feature-extraction techniques.
+    run_pca(X_train, y_train)
+    run_lda(X_train, y_train)
+    run_tsne(X_train, y_train)
+    run_umap(X_train, y_train)
+    run_autoencoder(X_train, y_train)
+    run_ica(X_train, y_train)
 
-        # All extraction methods are demonstrated on the training predictors.
-        run_pca(X_train, y_train)
-        run_lda(X_train, y_train)
-        run_tsne(X_train, y_train)
-        run_umap(X_train, y_train)
-        run_autoencoder(X_train, y_train)
-        run_ica(X_train, y_train)
-
-        print("\n" + "=" * 65)
-        print("PROGRAM FINISHED")
-        print("=" * 65)
-        print(f"Plots are saved in: {OUTPUT_DIR.resolve()}")
-        if args.demo:
-            print("Reminder: rerun with the real UCI CSV before submitting.")
-
-    except (FileNotFoundError, ValueError) as error:
-        print(f"\nERROR: {error}")
-        sys.exit(1)
+    print("\n" + "=" * 70)
+    print("PROGRAM FINISHED SUCCESSFULLY")
+    print("All generated plots are saved in:", OUTPUT_DIR.resolve())
+    print("=" * 70)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        print("\nPROGRAM STOPPED:")
+        print(error)
+        print(
+            "\nIf the problem is package installation, run:\n"
+            "python -m pip install numpy pandas matplotlib scikit-learn "
+            "umap-learn tensorflow"
+        )
+        raise
+
+
+
+
 
