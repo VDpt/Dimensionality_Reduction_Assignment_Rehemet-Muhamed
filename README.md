@@ -434,7 +434,8 @@ Install all dependencies using:
 ```bash
 pip install -r requirements.txt
 ```
-# 13. References
+
+# 12. References
 
 1. UCI Machine Learning Repository – Student Performance Dataset.
 2. Scikit-learn Documentation – Machine Learning and Dimensionality Reduction.
