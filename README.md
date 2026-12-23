@@ -4,7 +4,7 @@
 
 - **Name:** Rehemet Muhamed
 - **ID:** 1618/16
-- **Assignment:** Assignment 6 – Dimensionality Reduction
+- **Assignment:** Assignment– Dimensionality Reduction
 - **Project Use Case:** Student Performance Prediction
 - **Programming Language:** Python
 
