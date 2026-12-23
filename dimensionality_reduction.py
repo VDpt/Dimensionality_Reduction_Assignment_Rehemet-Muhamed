@@ -1,5 +1,5 @@
 """
-Assignment 6: Dimensionality Reduction
+Assignment: Dimensionality Reduction
 Use case: Student Performance Prediction
 Student: Rehemet Muhamed
 ID: 1618/16
